@@ -5,13 +5,19 @@
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #fafaf8;
-  --color-surface: #f1f1ed;
-  --color-border-hairline: #e2e2dc;
-  --color-ink: #141413;
-  --color-ink-muted: #575752;
-  --color-pine: #1b4332;
-  --color-pine-hover: #143225;
+  --color-canvas: #140b06;
+  --color-surface: #22140d;
+  --color-surface-elevated: #2c1b12;
+  --color-surface-input: #170d08;
+  --color-border-brown: #5c3a26;
+  --color-ink: #fff8f1;
+  --color-ink-secondary: #e5d2c1;
+  --color-ink-muted: #c5aa95;
+  --color-ember: #ea580c;
+  --color-ember-hover: #c2410c;
+  --color-amber-warm: #f59e0b;
+  --color-whatsapp: #15803d;
+  --color-whatsapp-bright: #16a34a;
 }
 
 @layer base {
@@ -19,6 +25,7 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    color-scheme: dark;
   }
 
   h1,
@@ -29,12 +36,9 @@
     text-wrap: balance;
   }
 
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    outline-color: var(--color-pine);
+  dialog::backdrop {
+    background: rgba(12, 6, 3, 0.82);
+    backdrop-filter: blur(6px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -49,4 +53,42 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay-1 {
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

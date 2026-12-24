@@ -1,0 +1,68 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmailAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'microsoftreward74025@gmail.com'
+          || request.auth.token.email == 'eadmobarak2020@gmail.com'
+        );
+    }
+
+    function isAdminDocMember() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isVerifiedEmailAdmin() || isAdminDocMember();
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'message', 'source', 'createdAt'])
+        && data.keys().hasOnly(['name', 'message', 'source', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.message is string
+        && data.message.size() >= 1
+        && data.message.size() <= 2000
+        && data.source is string
+        && data.source == 'website'
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /messages/{messageId} {
+      allow create: if isValidId(messageId) && isValidContactMessage(incoming());
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
